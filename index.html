@@ -62,9 +62,9 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:5px 4px;b
 <details><summary>2. 지난 규칙에서 바뀐 점</summary>
 <p>SGOV 대피(-24%/-22%), 7:3, VFLO는 더 이상 쓰지 않습니다. 따로 빼 두던 QLD 100주도 이제 계좌 전체에 포함해 비중을 계산합니다.</p></details>
 <details><summary>3. QLD·TQQQ 비교 페이지</summary>
-<ol><li>환전해 넣은 <b>달러 금액</b>을 날짜와 함께 입력합니다. 첫 줄은 시작 시점의 계좌 평가금(달러), 이후는 매달 넣은 금액입니다. 출금은 <b>마이너스</b>로 입력하세요.</li>
-<li>[3가지 비교 계산]을 누르면 같은 날짜에 같은 금액을 <b>QLD 100%</b>, <b>TQQQ 100%</b>에 넣었다면 지금 얼마일지(그림자)를 계산해 <b>새 기준으로 굴린 내 계좌</b>와 나란히 보여 줍니다.</li>
-<li>새 기준으로 바꾼 날부터 비교하려면 기존 내역을 지우고, 첫 줄에 오늘 날짜와 지금 계좌 평가금(달러)을 넣으세요.</li></ol></details>
+<ol><li>맨 위에 <b>기본 QLD</b>(처음부터 갖고 있던 100주)의 수량과 평단가를 넣습니다. 이 기본분은 세 가지 비교 모두에 똑같이 들어갑니다.</li>
+<li>그 뒤 환전해 넣은 <b>달러 금액</b>을 날짜와 함께 입력합니다. 출금은 <b>마이너스</b>로 입력하세요.</li>
+<li>[3가지 비교 계산]을 누르면 같은 날 같은 금액을 <b>QLD만</b>, <b>TQQQ만</b> 샀다면 지금 얼마일지(그림자)를 계산해 <b>내 계좌</b>(QLD·TQQQ 수량 × 종가 + 달러 현금)와 나란히 보여 줍니다. 수익률은 기본 QLD까지 합친 전체 수익률입니다.</li></ol></details>
 <details><summary>4. 문제가 생겼을 때</summary><ul>
 <li><b>시세는 어디서 오나요:</b> ① GitHub가 매일 저장해 두는 종가 파일(지난 기록)과 ② 내 구글 드라이브의 「TQQQ 대시보드 시세」 시트(구글 금융 시세)를 함께 읽습니다. 저장 파일이 아직 갱신 전이어도 구글 시세로 최신 종가를 채웁니다. 이 시트는 지우거나 고치지 마세요.</li><li><b>⏳ 아직 반영 전:</b> 두 곳 모두 최신 종가가 없을 때 나옵니다. 매매는 그날 밤 미국 장에서 하니 시간을 두고 다시 누르면 됩니다.</li><li><b>"연결 실패: 구글 시세"가 계속 보일 때:</b> 시트가 지워졌거나 공유가 꺼진 경우입니다. 시트의 공유 설정이 "링크가 있는 모든 사용자(뷰어)"인지 확인하세요.</li><li><b>52주 최고가가 "구글 52주 고가(장중)"로 표시될 때:</b> 저장 파일을 받지 못해 구글의 장중 최고가를 쓴 경우라 기준선이 조금 높게 나올 수 있습니다. 다음 불러오기 때 보통 바로잡힙니다.</li><li><b>입력값이 사라졌을 때:</b> 다른 브라우저로 열면 보이지 않을 수 있습니다. 백업 코드로 복원하세요.</li></ul></details>
 </div>
@@ -73,15 +73,17 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:5px 4px;b
 
 <div id="cmp" class="gd" style="display:none">
 <button class="s" onclick="show()" style="width:100%;margin-bottom:12px">← 계산 화면으로 돌아가기</button>
-<div class="c"><h2>📊 QLD · TQQQ · 새 기준 비교</h2>
-<div class="sm">같은 날짜에 같은 금액(달러)을 QLD 100%, TQQQ 100%에 넣었다면 지금 얼마일지 계산해, 새 기준으로 굴린 내 계좌와 비교합니다. 첫 줄은 시작 시점의 평가금(달러), 출금은 마이너스 금액입니다.</div>
+<div class="c"><h2>📊 QLD · TQQQ · 새 전략 비교 (기본 QLD 포함)</h2>
+<div class="sm">기본 QLD는 세 가지 모두에 똑같이 넣고, 그 뒤에 넣은 돈(달러)을 QLD만 샀다면 / TQQQ만 샀다면 지금 얼마일지 계산해 내 계좌와 전체 수익률로 비교합니다. 출금은 마이너스 금액입니다.</div>
+<div class="g" style="margin-top:8px"><div><label>기본 QLD 수량(주) <b class="tg tg-m">수동</b></label><input class="f-m" id="bq" type="number" step="any" inputmode="decimal" oninput="D.bq=this.value"></div><div><label>기본 QLD 평단가($) <b class="tg tg-m">수동</b></label><input class="f-m" id="bavg" type="number" step="any" inputmode="decimal" oninput="D.bavg=this.value"></div></div>
+<h3>적립 입금 내역 (달러)</h3>
 <div class="g" style="margin-top:8px"><div><label>날짜</label><input id="cfd" type="date"></div><div><label>금액(달러, 환전 기준)</label><input id="cfa" type="number" step="any" inputmode="decimal"></div></div>
 <div class="g" style="margin-top:8px"><button onclick="cfAdd()">내역 추가</button><button class="s" onclick="cfToday()">오늘 날짜로</button></div>
 <div id="cfl" style="margin-top:10px"></div>
 <button id="cmb" onclick="runCmp()" style="width:100%;margin-top:10px">3가지 비교 계산</button>
 <div class="sm" id="cms" style="margin:6px 0"></div></div>
 <div id="cmr"></div>
-<div class="c sm">세금·수수료 없이 비교한 값입니다. 날짜가 휴장일이면 직전 거래일 종가를 씁니다. 그림자 QLD·TQQQ는 달러 금액을 그날 종가로 나눠 수량을 계산하고, 현재가는 위 시장 데이터 값을 씁니다. 내 계좌는 현재 환율로 달러 환산합니다.</div>
+<div class="c sm">세금·수수료 없이 비교한 값입니다. 전체 수익률 = 지금 평가금 ÷ (기본 QLD 매수 금액 + 적립 순투입) - 1. 날짜가 휴장일이면 직전 거래일 종가를 씁니다. 그림자 QLD·TQQQ는 입금한 달러를 그날 종가로 나눠 수량을 계산하고, 현재가는 메인 화면 시장 데이터 값을 씁니다. 내 계좌는 메인 화면의 QLD·TQQQ 수량 × 종가 + 달러 현금입니다.</div>
 </div>
 
 <script>
@@ -252,12 +254,11 @@ const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="
 function go(){save();const fx=val('fx')||1,tq=val('tq'),ql=val('ql'),qq=val('qq'),qty=val('qty'),qlq=val('qldq'),mon=val('mon'),usd=val('usd'),cash=val('cash'),avg=val('avg');
 const yr=String(new Date().getFullYear());if(D.rgy!==yr){if(D.rgy){D.rgain=0;if($('rgain'))$('rgain').value=0}D.rgy=yr}
 const tv=qty*tq,lv=qlq*ql,all=(tv+lv+usd)*fx+cash,wT=all?tv*fx/all:0,p=n=>all?n/all*100:0;
-const tot=(tv+val('sgq')*val('sg')+val('vfq')*val('vf')+usd)*fx+cash; /* 비교 페이지의 '내 계좌' 값(기존 방식 그대로) */
 const sig=curSig(),ret=avg>0&&tq>0?tq/avg-1:NaN;
 if(sig.st=='T'||!(qty>0))D.trig='';
 else if(sig.ok&&!D.trig&&isFinite(ret)&&(ret>=(val('g1')||100)/100||(sig.nh&&ret>=(val('g2')||30)/100)))D.trig=td();
 save();
-X={fx,tq,ql,qq,qty,qlq,mon,usd,cash,avg,tv,lv,all,wT,ret,tot,sig};
+X={fx,tq,ql,qq,qty,qlq,mon,usd,cash,avg,tv,lv,all,wT,ret,sig};
 $('banner').innerHTML=`<div class="sm">계좌 총평가액 (QLD + TQQQ + 현금)</div><div style="font-size:26px;font-weight:800">${W(all)}</div>
 <div class="sm" style="margin-top:6px">QLD ${U(lv)} (${W(lv*fx)}) + TQQQ ${U(tv)} (${W(tv*fx)}) + 현금 ${W(usd*fx+cash)}<br>비중: QLD ${f(p(lv*fx),1)}% / <b>TQQQ ${f(wT*100,1)}%</b> / 현금 ${f(p(usd*fx+cash),1)}%${isFinite(ret)?' · TQQQ 수익률 '+pct(ret):''}</div>`;
 $('sigc').innerHTML=sigCard(sig);
@@ -273,13 +274,21 @@ if(!D.cf.length){$('cms').textContent='입출금 내역을 먼저 추가하세�
 const d0=D.cf[0].d;$('cms').textContent='QLD·TQQQ 시세 받는 중...';const [Q,TQ]=await Promise.all([histFrom('QLD',d0),histFrom('TQQQ',d0)]);st='계산';
 const at=(a,d)=>{let v=a[0][1];for(const [x,c] of a){if(x<=d)v=c;else break}return v};
 let qs=0,ts=0,inv=0;for(const c of D.cf){qs+=c.a/at(Q,c.d);ts+=c.a/at(TQ,c.d);inv+=c.a}
-const fx=val('fx')||1,ql=val('ql')||Q.at(-1)[1],tq=val('tq')||TQ.at(-1)[1],my=X.tot/fx;
-const R=[['QLD 100% (그림자)',qs*ql,`${f(qs,2)}주 × ${U(ql)}`],['TQQQ 100% (그림자)',ts*tq,`${f(ts,2)}주 × ${U(tq)}`],['새 기준 (내 계좌)',my,'현재 환율로 달러 환산']];
-const srt=R.slice().sort((a,b)=>b[1]-a[1]),rk=srt.findIndex(r=>r===R[2])+1,mx=srt[0][1]||1,pc=x=>(x>=0?'+':'')+f(x*100,1)+'%';
+const fx=val('fx')||1,ql=val('ql')||Q.at(-1)[1],tq=val('tq')||TQ.at(-1)[1];
+const bq=val('bq'),bavg=val('bavg'),bv=bq*ql,bc=bq*bavg,cost=bc+inv;
+const mq=val('qldq'),mt=val('qty'),mu=val('usd'),my=mq*ql+mt*tq+mu;
+const R=[['기본 + QLD만 적립 (그림자)',bv+qs*ql,`QLD ${f(bq+qs,2)}주 (기본 ${f(bq)} + 적립 ${f(qs,2)}) × ${U(ql)}`],
+['기본 + TQQQ만 적립 (그림자)',bv+ts*tq,`기본 QLD ${f(bq)}주 ${U(bv)} + TQQQ ${f(ts,2)}주 × ${U(tq)}`],
+['새 전략 (내 계좌)',my,`QLD ${f(mq)}주 + TQQQ ${f(mt)}주 + 달러 ${U(mu)}`]];
+const srt=R.slice().sort((a,b)=>b[1]-a[1]),rk=srt.findIndex(r=>r===R[2])+1,mx=srt[0][1]||1,pc=x=>(x>=0?'+':'')+f(x*100,1)+'%',rt=v=>cost>0?v/cost-1:0;
+const dp=(a,c)=>{const d=rt(a)-rt(c);return (d>=0?'+':'')+f(d*100,1)+'%p'},dd=(a,c)=>{const d=a-c;return (d>=0?'+':'-')+U(Math.abs(d))};
 D.cmp={t:Date.now(),rk};save();
-$('cmr').innerHTML=big('새 기준 (내 계좌) 순위',`3개 중 ${rk}위`,`QLD 100% 대비 ${pc(R[0][1]?my/R[0][1]-1:0)} · TQQQ 100% 대비 ${pc(R[1][1]?my/R[1][1]-1:0)}`,rk==1?'buy':rk==2?'warn':'sell')
-+`<div class="c"><table><tr><th style="text-align:left">전략</th><th>평가금</th><th>수익률</th></tr>${R.map(r=>`<tr><td style="text-align:left">${r===R[2]?'<b>'+r[0]+'</b>':r[0]}<div class="sm">${r[2]}</div></td><td>${U(r[1])}<div class="sm">${W(r[1]*fx)}</div></td><td>${pc(inv>0?r[1]/inv-1:0)}</td></tr>`).join('')}<tr><td style="text-align:left">순투입 합계</td><td>${U(inv)}</td><td></td></tr></table>
-<div style="margin-top:10px">${R.map(r=>`<div class="sm" style="margin:4px 0">${r[0]}</div><div style="background:var(--bd);border-radius:6px;height:12px"><div style="width:${Math.max(2,r[1]/mx*100)}%;height:12px;border-radius:6px;background:${r===R[2]?'var(--ac)':'var(--mu)'}"></div></div>`).join('')}</div></div>`;
+$('cmr').innerHTML=big('새 전략 (내 계좌) 순위',`3개 중 ${rk}위`,`전체 수익률 ${pc(rt(my))} · QLD만 적립 대비 ${dp(my,R[0][1])} (${dd(my,R[0][1])}) · TQQQ만 적립 대비 ${dp(my,R[1][1])} (${dd(my,R[1][1])})`,rk==1?'buy':rk==2?'warn':'sell')
++`<div class="c"><table><tr><th style="text-align:left">전략</th><th>평가금</th><th>전체 수익률</th></tr>${R.map(r=>`<tr><td style="text-align:left">${r===R[2]?'<b>'+r[0]+'</b>':r[0]}<div class="sm">${r[2]}</div></td><td>${U(r[1])}<div class="sm">${W(r[1]*fx)}</div></td><td>${pc(rt(r[1]))}</td></tr>`).join('')}
+<tr><td style="text-align:left">기본 QLD (${f(bq)}주, 평단 ${U(bavg)})<div class="sm">세 가지 모두 같음 · 지금 ${U(bv)}</div></td><td>${U(bc)}</td><td></td></tr>
+<tr><td style="text-align:left">적립 순투입</td><td>${U(inv)}</td><td></td></tr>
+<tr><td style="text-align:left"><b>총 투입</b></td><td><b>${U(cost)}</b><div class="sm">${W(cost*fx)}</div></td><td></td></tr></table>
+<div style="margin-top:10px">${R.map(r=>`<div class="sm" style="margin:4px 0">${r[0]} · ${pc(rt(r[1]))}</div><div style="background:var(--bd);border-radius:6px;height:12px"><div style="width:${Math.max(2,r[1]/mx*100)}%;height:12px;border-radius:6px;background:${r===R[2]?'var(--ac)':'var(--mu)'}"></div></div>`).join('')}</div></div>`;
 $('cms').textContent='완료'}
 catch(e){$('cms').textContent=st=='데이터'?'데이터 수신 실패. 잠시 후 다시 누르세요.':'계산 중 오류가 발생했습니다.'}b.disabled=0}
 
@@ -297,11 +306,12 @@ const m=new Map();all.forEach(v=>m.set(v[0],v[1]));const a=[...m.entries()].sort
 /* ---------- 백업 ---------- */
 function bkCopy(){D.bk=td();save();const t=JSON.stringify(D),ta=$('bk');ta.value=t;ta.select();try{navigator.clipboard.writeText(t)}catch(e){}try{document.execCommand('copy')}catch(e){}$('bks').textContent='백업 코드를 복사했습니다. 메모앱 등에 붙여넣어 보관하세요.';go()}
 function bkDl(){D.bk=td();save();const b=new Blob([JSON.stringify(D)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='tqqq-backup.json';a.click()}
-function bkRestore(t){try{const o=JSON.parse(t);if(!o||typeof o!='object')throw 0;D=o;if(!Array.isArray(D.cf))D.cf=[];save();refresh();cfRender();$('bks').textContent='복원 완료'}catch(e){$('bks').textContent='복원 실패: 올바른 백업 코드가 아닙니다'}}
+function bkRestore(t){try{const o=JSON.parse(t);if(!o||typeof o!='object')throw 0;D=o;if(!Array.isArray(D.cf))D.cf=[];save();$('bq').value=D.bq??100;$('bavg').value=D.bavg??79.36;refresh();cfRender();$('bks').textContent='복원 완료'}catch(e){$('bks').textContent='복원 실패: 올바른 백업 코드가 아닙니다'}}
 function bkFile(f){if(!f)return;const r=new FileReader();r.onload=()=>bkRestore(r.result);r.readAsText(f)}
 document.addEventListener('focusin',e=>{if(e.target.tagName=='INPUT'&&e.target.type!='file')setTimeout(()=>e.target.scrollIntoView({block:'center',behavior:'smooth'}),350)});
 
 
+if(D.bq===undefined)D.bq=100;if(D.bavg===undefined)D.bavg=79.36;$('bq').value=D.bq;$('bavg').value=D.bavg;
 refresh();cfRender();if(D.cfmsg){$('cms').textContent='입금 기준이 달러로 바뀌어 기존 내역을 비웠습니다. 달러로 다시 입력해 주세요.';D.cfmsg=0;save()}
 if(D.dv!==7){D.ts='';D.sig='';D.sigk='';D.trig='';D.dv=7;save()}
 (D.ts!==new Date().toDateString()?load():Promise.resolve()).then(dailyPrompt);
