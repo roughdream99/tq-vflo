@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TQQQ 스위치 대시보드</title>
+<title>QLD·TQQQ 적립 대시보드</title>
 <style>
 :root{--bg:#0e1117;--card:#171c26;--bd:#273043;--tx:#e7ecf3;--mu:#8b97ab;--ac:#4f8cff;--g:#22c55e;--r:#ef4444;--y:#f5b942}
 @media(prefers-color-scheme:light){:root{--bg:#f3f5f9;--card:#fff;--bd:#d9dfea;--tx:#141a26;--mu:#5f6b80}}
@@ -30,43 +30,43 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:5px 4px;b
 <div id="sigc"></div>
 <div class="c" id="todo"></div>
 <div class="c sm" style="padding:8px 14px">색상 안내: <b class="tg tg-a">자동</b> 앱이 조회·계산해 채움(수정 가능) · <b class="tg tg-s">설정</b> 규칙 기준 · <b class="tg tg-m">수동</b> 체결 후 직접 입력</div>
-<div class="c"><h2>내 계좌 (QLD 거치분 제외)</h2><div class="g" id="acct"></div>
+<div class="c"><h2>내 계좌</h2><div class="g" id="acct"></div>
 <h3>시장 데이터</h3>
 <button onclick="load()" id="lb" style="width:100%">시장 데이터 불러오기 (종가)</button>
 <div class="sm" id="ls" style="margin:6px 0"></div><div class="g" id="mkt"></div></div>
 <div id="res"></div>
-<div class="c"><h2>규칙 설정</h2><div class="g" id="sx"></div><div class="sm" style="margin-top:6px">기본값 -24% / -22%는 과거 자료로 고른 값입니다. 바꾸면 신호가 바로 다시 계산됩니다. 재매수 기준은 매도 기준보다 작아야 합니다.</div></div>
+<div class="c"><h2>규칙 설정</h2><div class="g" id="sx"></div><div class="sm" style="margin-top:6px">기본값(-15% / -5% / 35% / 25% / +100% / +30% / 250만 원)은 제미나이 보고서를 2002년 10월 이후 자료로 다시 검증해 정한 값입니다. 바꾸면 바로 다시 계산됩니다. 복귀 기준(%)은 전환 기준보다 작아야 합니다.</div></div>
 <div class="c"><h2>데이터 백업 / 복원</h2><div class="g"><button onclick="bkCopy()">백업 코드 복사</button><button class="s" onclick="bkDl()">JSON 다운로드</button></div><textarea id="bk" rows="3" style="width:100%;margin-top:8px;padding:8px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:12px" placeholder="복원할 백업 코드를 여기에 붙여넣기"></textarea><div class="g" style="margin-top:8px"><button class="s" onclick="bkRestore($('bk').value)">붙여넣은 코드로 복원</button><input type="file" accept=".json,application/json" onchange="bkFile(this.files[0])" style="font-size:12px"></div><div class="sm" id="bks" style="margin-top:6px"></div></div>
-<div style="text-align:center;margin:10px 0"><span class="badge">참고: QLD 거치분은 계산에서 제외</span></div>
 <div class="sm" style="text-align:center">계산 보조 도구이며 투자 권유가 아닙니다. 주문 전 증권사 앱에서 시세·수량을 재확인하세요.</div>
 </div>
 
 <div id="guide" class="gd" style="display:none">
 <button class="s" onclick="show()" style="width:100%;margin-bottom:12px">← 계산 화면으로 돌아가기</button>
 <div class="c"><h2>📖 사용 가이드</h2>
-<p class="sm">QLD 거치분은 계산에서 제외하고, TQQQ 적립 계좌만 계산합니다. 평소에는 TQQQ만 사고, 큰 하락장에서만 SGOV로 피했다가 돌아옵니다. 숫자는 참고용이며 주문 전에 증권사 앱으로 확인하세요.</p>
+<p class="sm">평소에는 QLD를 모으고, QQQ가 크게 떨어진 하락장에서만 TQQQ를 모았다가, TQQQ가 충분히 오르면 조금씩 QLD로 옮기는 전략입니다. 숫자는 참고용이며 주문 전에 증권사 앱으로 확인하세요.</p>
 <details open><summary>0. 한눈에 보는 루틴</summary>
-<ul><li><b>매일/가끔(한국 시간 아침):</b> 앱을 열면 하루 한 번 시장 데이터를 불러오고 맨 위 <b>신호 카드</b>에 지금 상태(TQQQ 보유 / SGOV 대피)를 보여 줍니다.</li>
-<li><b>매매 카드가 뜨면:</b> 빨강(전량 매도) 또는 초록(전량 재매수) 카드대로 <b>그날 밤 미국 장</b>에서 실행하고, TQQQ·SGOV 수량과 달러 현금을 증권사 값으로 고치세요. 수량을 고치면 카드가 사라집니다.</li>
-<li><b>매달 적립일:</b> "① 이번 달 적립" 카드대로 매수(TQQQ 보유 구간이면 TQQQ, 대피 구간이면 SGOV) → 수량 수정 → [적립 완료 기록].</li>
+<ul><li><b>가끔(한국 시간 아침):</b> 앱을 열면 하루 한 번 시장 데이터를 불러오고, 맨 위 <b>구간 카드</b>에 지금 구간(QLD 적립 / TQQQ 적립)을 보여 줍니다.</li>
+<li><b>매달 적립일:</b> "① 이번 달 적립" 카드대로 매수 → QLD·TQQQ 수량과 평단, 달러 현금을 증권사 값으로 고치기 → [적립 완료 기록].</li>
+<li><b>② 교체 카드가 뜨면:</b> 그날 밤 미국 장에서 카드대로 TQQQ를 팔고, 원화로 바꾸지 말고 그 달러로 QLD를 삽니다. 실행 후 수량·달러 현금과 <b>올해 실현 수익</b>을 고치면 카드가 사라집니다.</li>
 <li><b>가끔:</b> 백업 코드를 복사해 메모앱에 보관하세요.</li></ul>
-<p>카드 색: <b>초록</b>=매수, <b>빨강</b>=매도, <b>노랑</b>=주의, <b>회색</b>=할 일 없음. 앱은 거래를 기록하지 않으므로 체결 후 입력값을 직접 고쳐야 합니다.</p></details>
-<details open><summary>1. 규칙 (-24% 매도 / -22% 재매수)</summary>
-<ul><li><b>평소:</b> 월 적립금 전부로 TQQQ 온주를 삽니다. 남는 잔돈은 달러 현금으로 둡니다.</li>
-<li><b>매도:</b> QQQ <b>종가</b>가 52주 최고가 대비 <b>-24% 이하</b>로 마감하면, 다음 미국 장에서 TQQQ를 <b>전부</b> 팔고 SGOV를 삽니다. 이후 적립금도 SGOV로 삽니다.</li>
-<li><b>재매수:</b> QQQ 종가가 52주 최고가 대비 <b>-22% 위</b>로 회복해 마감하면, SGOV를 전부 팔고 TQQQ를 삽니다.</li>
-<li><b>-24%와 -22% 사이:</b> 직전 상태를 그대로 둡니다. 경계선에서 하루가 멀다 하고 사고파는 것을 막기 위한 여유입니다.</li>
-<li><b>52주 최고가:</b> 최근 252거래일의 장중 최고가입니다. 1년이 지나 옛 고점이 빠지면 낮아지므로, 하락장이 1년 넘게 이어지면 기준선도 함께 내려옵니다.</li>
-<li><b>꼭 알아 둘 점:</b> QQQ가 -24%에 닿을 때 TQQQ는 이미 고점 대비 -50~-70% 빠져 있을 수 있습니다. 이 규칙은 그 뒤에 올 수 있는 -90% 이상의 붕괴(2000년, 2008년 같은 경우)를 피하려는 것이고, 첫 하락을 막아 주지는 못합니다.</li>
-<li><b>세금:</b> 매도할 때 이익이면 해외주식 양도세(연 250만 원 공제 후 22%) 대상입니다. 실제 세금은 증권사 안내를 확인하세요.</li></ul></details>
-<details><summary>2. 기존 7:3에서 바꾸기</summary>
-<p>남은 VFLO가 있으면 "기존 7:3 정리" 카드가 뜹니다. VFLO를 팔아 지금 신호 쪽(TQQQ 또는 SGOV)으로 옮기고 VFLO 수량을 0으로 고치면 VFLO 칸이 사라집니다. GPIQ 분리와 하락 단계별 추가매수·복원 규칙은 더 이상 쓰지 않습니다.</p></details>
+<p>카드 색: <b>초록</b>=매수/세금 없는 교체, <b>빨강</b>=세금이 생길 수 있는 매도, <b>노랑</b>=TQQQ 적립 구간, <b>회색</b>=할 일 없음. 앱은 거래를 기록하지 않으므로 체결 후 입력값을 직접 고쳐야 합니다.</p></details>
+<details open><summary>1. 규칙</summary>
+<ul><li><b>기준:</b> QQQ <b>종가</b>와 <b>52주 최고 종가</b>(최근 252거래일 종가 중 가장 높은 값)를 비교합니다. QLD·TQQQ 자체 가격은 기준으로 쓰지 않습니다.</li>
+<li><b>TQQQ 적립 전환:</b> QQQ 종가가 52주 최고 종가 대비 <b>-15% 이하</b>로 마감하면 다음 적립부터 TQQQ를 삽니다. 이 구간에서는 TQQQ를 팔지 않습니다.</li>
+<li><b>브레이크:</b> TQQQ 적립 구간이라도 계좌에서 TQQQ 비중이 <b>35% 이상</b>이면 그달은 QLD를 삽니다.</li>
+<li><b>QLD 적립 복귀:</b> QQQ 종가가 52주 최고 종가 대비 <b>-5% 이내</b>로 회복해 마감하면 다시 QLD를 삽니다. -15%와 -5% 사이에서는 직전 구간을 그대로 유지합니다.</li>
+<li><b>TQQQ → QLD 교체:</b> QLD 적립 구간으로 돌아온 뒤, TQQQ 수익률이 <b>+100%</b>가 되거나 QQQ가 52주 최고 종가를 새로 넘고 TQQQ 수익률이 <b>+30% 이상</b>이면 교체를 시작합니다. ① TQQQ 비중이 <b>25%</b>를 넘는 만큼은 바로 QLD로 옮기고(세금이 생길 수 있음), ② 나머지는 매년 <b>비과세 한도(차익 250만 원)</b> 안에서 나눠 옮깁니다.</li>
+<li><b>비중 계산:</b> QLD(기존 100주 포함) + TQQQ + 현금을 합친 계좌 전체 기준입니다.</li>
+<li><b>올해 실현 수익:</b> 토스증권 '판매수익'에 나오는 올해 해외주식 실현 수익 합계(원)를 넣습니다. 비과세 한도에서 이 금액을 빼고 남은 만큼만 교체를 안내합니다. 해가 바뀌면 자동으로 0이 됩니다.</li>
+<li><b>꼭 알아 둘 점:</b> 하락폭은 QLD만 모을 때와 비슷합니다(큰 하락장에서 -60% 안팎). 과거 자료로는 10년 이상 두었을 때 QLD만 모은 것보다 꾸준히 조금 나았지만, 5년 안쪽에서는 못할 때도 있었습니다.</li></ul></details>
+<details><summary>2. 지난 규칙에서 바뀐 점</summary>
+<p>SGOV 대피(-24%/-22%), 7:3, VFLO는 더 이상 쓰지 않습니다. 따로 빼 두던 QLD 100주도 이제 계좌 전체에 포함해 비중을 계산합니다.</p></details>
 <details><summary>3. QLD·TQQQ 비교 페이지</summary>
 <ol><li>환전해 넣은 <b>달러 금액</b>을 날짜와 함께 입력합니다. 첫 줄은 시작 시점의 계좌 평가금(달러), 이후는 매달 넣은 금액입니다. 출금은 <b>마이너스</b>로 입력하세요.</li>
 <li>[3가지 비교 계산]을 누르면 같은 날짜에 같은 금액을 <b>QLD 100%</b>, <b>TQQQ 100%</b>에 넣었다면 지금 얼마일지(그림자)를 계산해 <b>새 기준으로 굴린 내 계좌</b>와 나란히 보여 줍니다.</li>
 <li>새 기준으로 바꾼 날부터 비교하려면 기존 내역을 지우고, 첫 줄에 오늘 날짜와 지금 계좌 평가금(달러)을 넣으세요.</li></ol></details>
 <details><summary>4. 문제가 생겼을 때</summary><ul>
-<li><b>시세는 어디서 오나요:</b> ① GitHub가 매일 저장해 두는 종가 파일(지난 기록)과 ② 내 구글 드라이브의 「TQQQ 대시보드 시세」 시트(구글 금융 시세)를 함께 읽습니다. 저장 파일이 아직 갱신 전이어도 구글 시세로 최신 종가를 채웁니다. 이 시트는 지우거나 고치지 마세요.</li><li><b>⏳ 아직 반영 전:</b> 두 곳 모두 최신 종가가 없을 때 나옵니다. 매매는 그날 밤 미국 장에서 하니 시간을 두고 다시 누르면 됩니다.</li><li><b>"연결 실패: 구글 시세"가 계속 보일 때:</b> 시트가 지워졌거나 공유가 꺼진 경우입니다. 시트의 공유 설정이 "링크가 있는 모든 사용자(뷰어)"인지 확인하세요.</li><li><b>52주 최고가가 "종가 기준"으로 표시될 때:</b> 두 곳 모두 실패해 예비 경로로 받은 경우라 장중 고가 대신 종가 최고치를 썼습니다. 증권사 앱의 52주 최고가로 직접 고쳐도 됩니다.</li><li><b>입력값이 사라졌을 때:</b> 다른 브라우저로 열면 보이지 않을 수 있습니다. 백업 코드로 복원하세요.</li></ul></details>
+<li><b>시세는 어디서 오나요:</b> ① GitHub가 매일 저장해 두는 종가 파일(지난 기록)과 ② 내 구글 드라이브의 「TQQQ 대시보드 시세」 시트(구글 금융 시세)를 함께 읽습니다. 저장 파일이 아직 갱신 전이어도 구글 시세로 최신 종가를 채웁니다. 이 시트는 지우거나 고치지 마세요.</li><li><b>⏳ 아직 반영 전:</b> 두 곳 모두 최신 종가가 없을 때 나옵니다. 매매는 그날 밤 미국 장에서 하니 시간을 두고 다시 누르면 됩니다.</li><li><b>"연결 실패: 구글 시세"가 계속 보일 때:</b> 시트가 지워졌거나 공유가 꺼진 경우입니다. 시트의 공유 설정이 "링크가 있는 모든 사용자(뷰어)"인지 확인하세요.</li><li><b>52주 최고가가 "구글 52주 고가(장중)"로 표시될 때:</b> 저장 파일을 받지 못해 구글의 장중 최고가를 쓴 경우라 기준선이 조금 높게 나올 수 있습니다. 다음 불러오기 때 보통 바로잡힙니다.</li><li><b>입력값이 사라졌을 때:</b> 다른 브라우저로 열면 보이지 않을 수 있습니다. 백업 코드로 복원하세요.</li></ul></details>
 </div>
 <button class="s" onclick="show()" style="width:100%;margin:12px 0">← 계산 화면으로 돌아가기</button>
 </div>
@@ -86,17 +86,17 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:5px 4px;b
 
 <script>
 const $=id=>document.getElementById(id);
-const A=[['qty','TQQQ 보유 수량(주)',0],['avg','TQQQ 매수 평단가($)',0],['sgq','SGOV 보유 수량(주)',0],['usd','달러 현금($)',0],['cash','원화 현금(원)',0],['mon','월 적립금(원)',400000],['vfq','남은 VFLO 수량(정리용)',0],['qldq','QLD 보유 수량(참고용·계산 제외)',100]];
-const M=[['fx','원/달러',1400],['tq','TQQQ 종가($)',0],['sg','SGOV 종가($)',0],['qq','QQQ 종가($)',0],['h52','QQQ 52주 최고가($)',0],['ql','QLD 종가($)',0],['vf','VFLO 종가($)',0]];
-const S=[['sp','매도: 52주 최고가 대비 -(%)',24],['bp','재매수: 52주 최고가 대비 -(%)',22]];
-const TY={fx:'a',tq:'a',sg:'a',qq:'a',h52:'a',ql:'a',vf:'a',sp:'s',bp:'s'},TT={a:'자동',s:'설정',m:'수동'};
+const A=[['qldq','QLD 보유 수량(주)',100],['qty','TQQQ 보유 수량(주)',0],['avg','TQQQ 평단가($)',0],['usd','달러 현금($)',0],['cash','원화 현금(원)',0],['mon','월 적립금(원)',400000],['rgain','올해 해외주식 실현 수익(원)',0]];
+const M=[['fx','원/달러',1400],['qq','QQQ 종가($)',0],['h52','QQQ 52주 최고 종가($)',0],['ql','QLD 종가($)',0],['tq','TQQQ 종가($)',0]];
+const S=[['t1','TQQQ 적립 전환: 52주 최고 대비 -(%)',15],['t2','QLD 적립 복귀: 52주 최고 대비 -(%) 이내',5],['br','브레이크: TQQQ 비중(%) 이상이면 QLD 매수',35],['cap','교체 상한: TQQQ 비중(%) 초과분 교체',25],['g1','교체 시작: TQQQ 수익률 +(%)',100],['g2','또는 QQQ 신고가 + TQQQ 수익률 +(%)',30],['fr','연 비과세 한도(만 원)',250]];
+const TY={fx:'a',tq:'a',qq:'a',h52:'a',ql:'a',t1:'s',t2:'s',br:'s',cap:'s',g1:'s',g2:'s',fr:'s'},TT={a:'자동',s:'설정',m:'수동'};
 const td=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 let D={},X=null,QH=null;try{D=JSON.parse(localStorage.getItem('tqd')||'{}')}catch(e){}
 if(!Array.isArray(D.cf))D.cf=[];
 if(D.cfu!=='usd'){if(D.cf.length)D.cfmsg=1;D.cf=[];D.cfu='usd'}
 const val=k=>+D[k]||0;
 function save(){try{localStorage.setItem('tqd',JSON.stringify(D))}catch(e){}}
-const vis=k=>{if(k=='vfq'||k=='vf')return val('vfq')>0;if(k=='sg')return val('sgq')>0&&!val('sg');if(k=='ql')return val('qldq')>0&&!val('ql');return true};
+const vis=k=>true;
 function mk(arr,el,ex){$(el).innerHTML=arr.filter(([k])=>vis(k)).map(([k,l,d])=>{if(D[k]===undefined)D[k]=d;const t=TY[k]||'m';return `<div><label>${l} <b class="tg tg-${t}">${TT[t]}</b></label><input class="f-${t}" id="${k}" type="number" step="any" inputmode="decimal" value="${D[k]}" oninput="D['${k}']=this.value;go()"></div>`}).join('')+(ex||'')}
 function refresh(){mk(A,'acct');mk(M,'mkt','<div id="h52m"></div><div id="sellm"></div><div id="buym"></div>');mk(S,'sx');go()}
 const f=(n,d=0)=>isFinite(n)?Number(n).toLocaleString('ko-KR',{maximumFractionDigits:d,minimumFractionDigits:d}):'-';
@@ -135,19 +135,20 @@ const z=s.toLowerCase()+'.us';
 const x=await T([`https://stooq.com/q/d/l/?s=${encodeURIComponent(z)}&i=d`],t=>t.startsWith('Date')&&daily(sp(t)));
 return fin(s,sp(x))}
 
-/* ---------- 신호: QQQ 종가가 52주 최고가 대비 -sp% 이하 → SGOV, -bp% 위 → TQQQ, 그 사이는 직전 상태 ---------- */
-function sigPath(H,sp,bp){const n=H.length;if(n<260)return null;const dq=[];let st=null,sw=null,r=null;
-for(let i=0;i<n;i++){while(dq.length&&H[dq[dq.length-1]][2]<=H[i][2])dq.pop();dq.push(i);while(dq[0]<=i-252)dq.shift();if(i<251)continue;
-const hi=H[dq[0]][2],dd=H[i][1]/hi-1;
-if(st===null)st=dd<=-sp?'SG':'TQ';else if(st=='TQ'&&dd<=-sp){st='SG';sw=H[i][0]}else if(st=='SG'&&dd>-bp){st='TQ';sw=H[i][0]}
-r={st,sw,hi,hid:H[dq[0]][0],dd,d:H[i][0]}}return r}
-function curSig(){let sp=(val('sp')||24)/100,bp=(val('bp')||22)/100;if(bp>sp)bp=sp;const qq=val('qq'),h=val('h52');
-const P=QH?sigPath(QH,sp,bp):null;
-if(P){D.sig=P.st;D.sigd=P.sw||'';D.sigk=sp+'/'+bp}
+/* ---------- 구간: QQQ 종가가 52주 최고 종가 대비 -t1% 이하 → TQQQ 적립(T), -t2% 이내 회복 → QLD 적립(Q), 그 사이는 직전 구간 ---------- */
+function sigPath(H,t1,t2){const n=H.length;if(n<260)return null;const dq=[];let st=null,sw=null,r=null,nh='';
+for(let i=0;i<n;i++){while(dq.length&&H[dq[dq.length-1]][1]<=H[i][1])dq.pop();dq.push(i);while(dq[0]<=i-252)dq.shift();if(i<251)continue;
+const hi=H[dq[0]][1],dd=H[i][1]/hi-1;
+if(st===null)st=dd<=-t1?'T':'Q';else if(st=='Q'&&dd<=-t1){st='T';sw=H[i][0];nh=''}else if(st=='T'&&dd>=-t2){st='Q';sw=H[i][0];nh=''}
+if(st=='Q'&&dq[0]==i&&(!sw||H[i][0]>sw))nh=H[i][0];
+r={st,sw,hi,hid:H[dq[0]][0],dd,d:H[i][0],nh}}return r}
+function curSig(){let t1=(val('t1')||15)/100,t2=(val('t2')||5)/100;if(t2>=t1)t2=t1/2;const qq=val('qq'),h=val('h52'),key=t1+'/'+t2;
+const P=QH?sigPath(QH,t1,t2):null;
+if(P){D.sig=P.st;D.sigd=P.sw||'';D.sigk=key;D.signh=P.nh||''}
 const dd=qq&&h?qq/h-1:NaN;let st;
-if(!isFinite(dd))st=D.sig||'TQ';else if(dd<=-sp)st='SG';else if(dd>-bp)st='TQ';
-else st=(D.sig&&D.sigk==sp+'/'+bp)?D.sig:(val('sgq')>0&&!(val('qty')>0)?'SG':'TQ');
-return {ok:isFinite(dd),st,dd,sp,bp,h,qq,sellAt:h*(1-sp),buyAt:h*(1-bp),sw:P?P.sw:(D.sigd||''),hid:D.h52d||'',band:isFinite(dd)&&dd<=-bp&&dd>-sp}}
+if(!isFinite(dd))st=D.sig||'Q';else if(dd<=-t1)st='T';else if(dd>=-t2)st='Q';
+else st=(D.sig&&D.sigk==key)?D.sig:'Q';
+return {ok:isFinite(dd),st,dd,t1,t2,h,qq,inAt:h*(1-t1),outAt:h*(1-t2),sw:P?P.sw:(D.sigd||''),hid:D.h52d||'',band:isFinite(dd)&&dd>-t1&&dd<-t2,nh:st=='Q'?(P?P.nh:(D.signh||'')):''}}
 
 /* 구글 시트(GOOGLEFINANCE) 시세: 링크 보기 공개 시트를 바로 읽음. 토큰·프록시 필요 없음 */
 const GS='https://docs.google.com/spreadsheets/d/1K3QhJhqNBPNHJ6g6pw43mVEuZ0Q0b41EVc4jYgZIeAo/gviz/tq?tqx=out:json&sheet=q&headers=1';
@@ -173,19 +174,17 @@ if(G){const g=G.QQQ,gd=g.tt.slice(0,10),last=QH&&QH.at(-1);
  else if(last&&gd>last[0]&&now>=gd+' 16:20'&&near(g.py,last[1],.002)){
   QH.push([gd,g.p,isFinite(g.hi)?Math.max(g.hi,g.p):g.p]);LD.QQQ=gd;st='new';
   for(const s in MP){const x=G[s];if(x&&isFinite(x.p)){set(MP[s],x.p);LD[s]=gd}}}
- else if(!last){st='gonly';set('qq',g.p);if(isFinite(g.h52)){set('h52',g.h52);D.h52d='';D.h52s='구글 52주 고가'}
+ else if(!last){st='gonly';set('qq',g.p);if(isFinite(g.h52)){set('h52',g.h52);D.h52d='';D.h52s='구글 52주 고가(장중)'}
   for(const s in MP){const x=G[s];if(x&&isFinite(x.p)){set(MP[s],x.p);LD[s]=gd}}LD.QQQ=gd;got++}
  else if(gd>last[0])st='live';
  if(G.USDKRW&&isFinite(G.USDKRW.p))set('fx',G.USDKRW.p)}
-if(QH&&QH.length>=252){let m=0,md='';QH.slice(-252).forEach(v=>{if(v[2]>m){m=v[2];md=v[0]}});set('qq',QH.at(-1)[1]);set('h52',m);D.h52d=md;D.h52s='장중 고가 기준'}
+if(QH&&QH.length>=252){let m=0,md='';QH.slice(-252).forEach(v=>{if(v[1]>m){m=v[1];md=v[0]}});set('qq',QH.at(-1)[1]);set('h52',m);D.h52d=md;D.h52s='종가 기준'}
 /* 둘 다 실패했을 때만 예전 방식(프록시)으로 시도 */
 let bad=[];if(!got){$('ls').textContent='조회 중... (예비 경로로 직접 조회)';
 const jobs=[['환율',async()=>{const x=await T(['https://open.er-api.com/v6/latest/USD'],t=>t.includes('KRW'),true);set('fx',JSON.parse(x).rates.KRW)}],
 ['TQQQ',async()=>set('tq',(await cl('TQQQ',['3mo','6mo'])).at(-1))],
-['SGOV',async()=>set('sg',(await cl('SGOV',['3mo','6mo'])).at(-1))],
+['QLD',async()=>set('ql',(await cl('QLD',['3mo','6mo'])).at(-1))],
 ['QQQ',async()=>{const c=await cl('QQQ',['2y','5y']);if(c.length<260)throw 0;QH=c.d.map((d,i)=>[d,c[i],c[i]]);let m=0,md='';QH.slice(-252).forEach(v=>{if(v[2]>m){m=v[2];md=v[0]}});set('qq',c.at(-1));set('h52',m);D.h52d=md;D.h52s='종가 기준'}]];
-if(val('vfq')>0)jobs.push(['VFLO',async()=>set('vf',(await cl('VFLO',['3mo','6mo'])).at(-1))]);
-if(val('qldq')>0)jobs.push(['QLD',async()=>set('ql',(await cl('QLD',['3mo','6mo'])).at(-1))]);
 await Promise.all(jobs.map(async j=>{try{await j[1]()}catch(e){bad.push(j[0])}}))}
 const qd=LD.QQQ||'',fresh=!!qd&&(st=='new'||st=='same'||qd>=lc);
 if(fresh)D.ts=new Date().toDateString();
@@ -198,37 +197,51 @@ const diag=[];if(!DJ)diag.push('저장 파일');if(!G)diag.push('구글 시세')
 $('ls').textContent=msg+(diag.length?' · 연결 실패: '+diag.join(', '):'')+' · '+sec;
 b.disabled=0;go();save();refresh()}
 
-/* ---------- 신호 카드 ---------- */
-function sigCard(s){if(!s.h||!s.qq)return big('현재 신호','QQQ 종가·52주 최고가 필요','[시장 데이터 불러오기]를 누르거나 직접 입력하세요.','hold');
-const tq=s.st=='TQ',pc=x=>f(x*100,1)+'%';
-const dist=tq?`매도선까지 QQQ가 ${pc(Math.max(0,1-s.sellAt/s.qq))} 더 내려가야 합니다.`:`재매수선까지 QQQ가 ${pc(Math.max(0,s.buyAt/s.qq-1))} 더 올라와야 합니다.`;
-const band=s.band?` 지금은 -${f(s.bp*100,0)}%~-${f(s.sp*100,0)}% 사이라 직전 상태(${tq?'TQQQ':'SGOV'})를 유지합니다.`:'';
-return big('현재 신호 (QQQ 종가 기준)',tq?'🟢 TQQQ 보유 구간':'🔴 SGOV 대피 구간',
-`QQQ ${U(s.qq)} · 52주 최고가 ${U(s.h)}${s.hid?' ('+s.hid.slice(2)+(D.h52s?', '+D.h52s:'')+')':''} · 낙폭 <b>${isFinite(s.dd)?f(s.dd*100,1)+'%':'-'}</b><br>매도선(-${f(s.sp*100,0)}%) <b>${U(s.sellAt)}</b> · 재매수선(-${f(s.bp*100,0)}%) <b>${U(s.buyAt)}</b><br>${dist}${band}${s.sw?' 마지막 전환: '+s.sw:''}`,tq?'buy':'sell')}
+/* ---------- 구간 카드 ---------- */
+const pct=x=>(x>=0?'+':'')+f(x*100,1)+'%';
+function sigCard(s){if(!s.h||!s.qq)return big('현재 구간','QQQ 종가·52주 최고 종가 필요','[시장 데이터 불러오기]를 누르거나 직접 입력하세요.','hold');
+const T=s.st=='T',pc=x=>f(x*100,1)+'%';
+const dist=T?`QLD 복귀선까지 QQQ가 ${pc(Math.max(0,s.outAt/s.qq-1))} 더 올라와야 합니다.`:`TQQQ 전환선까지 QQQ가 ${pc(Math.max(0,1-s.inAt/s.qq))} 더 내려가야 합니다.`;
+const band=s.band?` 지금은 -${f(s.t2*100,0)}%~-${f(s.t1*100,0)}% 사이라 직전 구간(${T?'TQQQ 적립':'QLD 적립'})을 유지합니다.`:'';
+return big('현재 구간 (QQQ 종가 기준)',T?'🟠 TQQQ 적립 구간':'🟢 QLD 적립 구간',
+`QQQ ${U(s.qq)} · 52주 최고 종가 ${U(s.h)}${s.hid?' ('+s.hid.slice(2)+')':''} · 낙폭 <b>${isFinite(s.dd)?f(s.dd*100,1)+'%':'-'}</b><br>TQQQ 전환선(-${f(s.t1*100,0)}%) <b>${U(s.inAt)}</b> · QLD 복귀선(-${f(s.t2*100,0)}%) <b>${U(s.outAt)}</b><br>${dist}${band}${s.sw?' 마지막 전환: '+s.sw:''}`,T?'warn':'buy')}
 
 /* ---------- 매매 카드 ---------- */
-function plan(X){const {fx,tq,sg,vf,mon,qty,sig}=X,sgq=val('sgq'),vfq=val('vfq'),usd=val('usd');let h='';
-const isTQ=sig.st=='TQ',tn=isTQ?'TQQQ':'SGOV',tp=isTQ?tq:sg,FE=.0025;
-if(!isTQ&&qty>0&&sig.ok){const pr=qty*tq*(1-FE),n=sg?Math.floor((pr+usd)/sg):0;
-h+=big('② 매도 신호 — 전량 대피',`TQQQ ${f(qty)}주 전량 매도 → SGOV ${f(n)}주 매수`,`QQQ 종가가 매도선 ${U(sig.sellAt)} 아래입니다. 다음 미국 장(한국 시간 오늘 밤)에 TQQQ를 모두 팔고 대금 약 ${U(pr)}(${W(pr*fx)})${usd>0?'와 달러 현금 '+U(usd):''}으로 SGOV 정수 주를 삽니다(남는 달러는 현금). 이익이면 양도세 대상입니다. 실행 후 TQQQ·SGOV 수량과 달러 현금을 증권사 값으로 고치세요.`,'sell')}
-if(isTQ&&sgq>0&&sig.ok){const pr=sgq*sg*(1-FE),n=tq?Math.floor((pr+usd)/tq):0;
-h+=big('② 재매수 신호 — TQQQ 복귀',`SGOV ${f(sgq)}주 전량 매도 → TQQQ ${f(n)}주 매수`,`QQQ 종가가 재매수선 ${U(sig.buyAt)} 위로 회복했습니다. 다음 미국 장에 SGOV를 모두 팔고 대금 약 ${U(pr)}(${W(pr*fx)})${usd>0?'와 달러 현금 '+U(usd):''}으로 TQQQ 온주를 삽니다. 실행 후 수량과 달러 현금을 고치세요.`,'buy')}
-if(vfq>0){const pr=vfq*vf*(1-FE),n=tp?Math.floor((pr+usd)/tp):0;
-h+=big('기존 7:3 정리 (1회)',`VFLO ${f(vfq)}주 매도 → ${tn} ${f(n)}주 매수`,`새 규칙에서는 VFLO를 쓰지 않습니다. VFLO를 팔아 대금 약 ${vf?U(pr):'(VFLO 종가 필요)'}으로 지금 신호 쪽인 ${tn}를 사고, VFLO 수량을 0으로 고치세요.`,'warn')}
-if(!tp)return big('① 이번 달 적립',`${tn} 종가 필요`,'시장 데이터를 불러오세요.','hold')+h;
-const b=mon/fx,sh=Math.floor(b/tp),left=b-sh*tp;let alt='';const s2=Math.floor((b+usd)/tp);if(usd>0&&s2>sh)alt=` 보유 달러 현금 ${U(usd)}를 합치면 ${f(s2)}주.`;
-return big(`① 이번 달 적립 (${isTQ?'TQQQ 보유 구간':'SGOV 대피 구간'})`,`${tn} ${f(sh)}주 매수`,`월 적립금 ${W(mon)}(약 ${U(b)})로 ${tn} 온주를 삽니다. 남는 ${U(left)}는 달러 현금으로 둡니다.${alt}`,isTQ?'buy':'hold')+h}
+function swapInfo(X){const {fx,tq,ql,qty,avg,all,wT,sig}=X,cap=(val('cap')||25)/100;
+if(sig.st!='Q'||!(qty>0)||!sig.ok||!D.trig||!(tq>0)||!(ql>0))return null;
+if(wT>cap+0.001){const ex=(wT-cap)*all/fx,n=Math.min(qty,Math.ceil(ex/tq));return {k:'cap',n,ex,cap}}
+const lim=(val('fr')||250)*1e4,R=lim-val('rgain'),gps=avg>0?(tq-avg)*fx:0;
+if(gps>0&&R>=gps)return {k:'free',n:Math.min(qty,Math.floor(R/gps)),R,gps,lim};
+return {k:'wait',lim}}
+function plan(X){const {fx,tq,ql,qty,mon,usd,avg,all,wT,ret,sig}=X;let h='';
+const br=(val('br')||35)/100,FE=.001,isT=sig.st=='T',buyT=isT&&wT<br,tn=buyT?'TQQQ':'QLD',tp=buyT?tq:ql;
+let c1;
+if(!tp)c1=big('① 이번 달 적립',`${tn} 종가 필요`,'시장 데이터를 불러오세요.','hold');
+else{const b=mon/fx,sh=Math.floor(b/tp),left=b-sh*tp,s2=Math.floor((b+usd)/tp),alt=usd>0&&s2>sh?` 보유 달러 현금 ${U(usd)}를 합치면 ${f(s2)}주.`:'';
+const why=!isT?'QLD 적립 구간입니다.':buyT?`TQQQ 적립 구간이고 TQQQ 비중이 ${f(wT*100,1)}%로 ${f(br*100,0)}% 미만입니다.`:`TQQQ 적립 구간이지만 TQQQ 비중이 ${f(wT*100,1)}%로 ${f(br*100,0)}% 이상이라 브레이크가 걸려 QLD를 삽니다.`;
+c1=big(`① 이번 달 적립 (${isT?'TQQQ 적립 구간':'QLD 적립 구간'})`,`${tn} ${f(sh)}주 매수`,`${why} 월 적립금 ${W(mon)}(약 ${U(b)})로 ${tn} 온주를 삽니다. 남는 ${U(left)}는 달러 현금으로 둡니다.${alt}`,buyT?'warn':'buy')}
+const w=swapInfo(X);
+if(w&&w.k=='cap'){const pr=w.n*tq*(1-FE),m=Math.floor((pr+usd)/ql),g=avg>0?w.n*(tq-avg)*fx:0;
+h+=big('② TQQQ 비중 초과분 교체',`TQQQ ${f(w.n)}주 매도 → QLD ${f(m)}주 매수`,`교체 조건이 충족됐고(${D.trig}부터) TQQQ 비중이 ${f(wT*100,1)}%로 상한 ${f(w.cap*100,0)}%를 넘었습니다. 다음 미국 장에서 넘는 만큼(약 ${U(w.ex)})만 팔고, 원화로 바꾸지 말고 그 달러로 QLD를 사세요. 예상 차익 약 ${W(g)} 중 올해 비과세 한도를 넘는 부분은 양도세 22% 대상입니다. 실행 후 QLD·TQQQ 수량, 달러 현금, 올해 실현 수익을 고치세요.`,'sell')}
+else if(w&&w.k=='free'){const pr=w.n*tq*(1-FE),m=Math.floor((pr+usd)/ql);
+h+=big('② 올해 비과세 한도로 교체',`TQQQ ${f(w.n)}주 매도 → QLD ${f(m)}주 매수`,`교체 조건이 충족됐습니다(${D.trig}부터). 올해 남은 비과세 한도 ${W(w.R)} 안에서 TQQQ를 팔아 세금 없이 QLD로 옮깁니다(예상 차익 약 ${W(w.n*w.gps)}). 원화로 바꾸지 말고 그 달러로 QLD를 사세요. 실행 후 수량·달러 현금을 고치고 '올해 실현 수익'에 차익을 더하면 카드가 사라집니다.`,'buy')}
+else if(w&&w.k=='wait')h+=big('② TQQQ 교체: 올해 한도 소진','내년 1월에 이어서 교체',`교체 조건은 충족됐지만(${D.trig}부터) 올해 비과세 한도 ${W(w.lim)}을 이미 썼습니다. 남은 TQQQ는 내년 1월부터 다시 나눠 옮깁니다. 그 전에 TQQQ 비중이 ${f((val('cap')||25),0)}%를 넘으면 초과분은 바로 옮깁니다.`,'hold');
+else if(!isT&&qty>0&&isFinite(ret))h+=big('② TQQQ 교체 대기',`TQQQ 수익률 ${pct(ret)}`,`QLD 적립 구간입니다. TQQQ 수익률이 +${f(val('g1')||100,0)}%가 되거나, QQQ가 52주 최고 종가를 새로 넘고 TQQQ 수익률이 +${f(val('g2')||30,0)}% 이상이면 QLD로 옮기기 시작합니다.${sig.nh?' (최근 QQQ 신고가: '+sig.nh+')':''}`,'hold');
+if(isT&&qty>0)h+=big('TQQQ 모으는 중',`TQQQ 비중 ${f(wT*100,1)}%`,`하락장에서 TQQQ를 모으는 구간이라 팔지 않습니다. 비중이 ${f(br*100,0)}% 이상이면 적립금으로 QLD를 삽니다. QQQ 종가가 ${U(sig.outAt)} 이상으로 회복해 마감하면 QLD 적립으로 돌아갑니다.${isFinite(ret)?' 지금 TQQQ 수익률 '+pct(ret)+'.':''}`,'hold');
+return c1+h}
 
 /* ---------- 오늘 할 일 ---------- */
 function todos(X){const L=[],t=td(),m=t.slice(0,7),B=(c,tx)=>`<button class="s" style="padding:4px 10px;font-size:12px" onclick="${c}">${tx}</button>`,s=X.sig;
 const miss=M.filter(([k])=>vis(k)&&!val(k)).map(([,l])=>l.replace(/\(.*?\)/,''));
 if(miss.length)L.push(['🔴',`시장 데이터가 비어 있습니다 (${miss.join(', ')}) → 직접 입력하거나 [불러오기]를 다시 누르세요`]);
 else if(D.ts!==new Date().toDateString())L.push(['🟡','최신 종가가 아직 반영되지 않았습니다 (이전 종가 사용 중) → 시간을 두고 [불러오기]']);
-if(s.ok&&s.st=='SG'&&X.qty>0)L.push(['🔴','매도 신호: TQQQ 전량 매도 → SGOV 매수 (매매 카드 확인)']);
-if(s.ok&&s.st=='TQ'&&val('sgq')>0)L.push(['🔴','재매수 신호: SGOV 전량 매도 → TQQQ 매수 (매매 카드 확인)']);
-if(val('vfq')>0)L.push(['🟡','남은 VFLO 정리 → 기존 7:3 정리 카드 확인']);
+if(s.ok&&s.sw&&D.ack!==s.st+s.sw)L.push(['🔴',`구간 전환: ${s.sw}부터 ${s.st=='T'?'TQQQ':'QLD'} 적립 구간입니다. 다음 적립부터 ① 카드대로 사세요 ${B(`D.ack='${s.st+s.sw}';go()`,'확인')}`]);
+const w=swapInfo(X);
+if(w&&w.k=='cap')L.push(['🔴','TQQQ 비중 초과: 초과분 TQQQ → QLD 교체 (② 카드 확인)']);
+if(w&&w.k=='free')L.push(['🟢','올해 비과세 한도로 TQQQ → QLD 교체 (② 카드 확인)']);
 if(D.lm!==m)L.push(['🟡',`이번 달 적립 매수 기록 없음 → 적립일에 ① 카드대로 매수 후 ${B(`D.lm='${m}';go()`,'적립 완료 기록')}`]);
-if(s.st=='TQ'&&isFinite(s.dd)&&s.dd<=-(s.sp-.03))L.push(['🟡',`QQQ가 매도선에 가깝습니다 (낙폭 ${f(s.dd*100,1)}%, 매도선 ${U(s.sellAt)})`]);
+if(s.ok&&s.st=='Q'&&s.dd<=-(s.t1-.03))L.push(['🟡',`QQQ가 TQQQ 전환선에 가깝습니다 (낙폭 ${f(s.dd*100,1)}%, 전환선 ${U(s.inAt)})`]);
+if(s.ok&&s.st=='T'&&s.dd>=-(s.t2+.03))L.push(['🟡',`QQQ가 QLD 복귀선에 가깝습니다 (낙폭 ${f(s.dd*100,1)}%, 복귀선 ${U(s.outAt)})`]);
 if(!D.bk||(Date.now()-new Date(D.bk))/864e5>7)L.push(['🟡','백업 코드를 복사해 두세요 (화면 맨 아래)']);
 return L}
 function todoRender(X){const L=todos(X);$('todo').innerHTML='<h2>📋 오늘 확인할 항목</h2>'+(L.length?L.map(l=>`<div style="margin:6px 0;font-size:14px">${l[0]} ${l[1]}</div>`).join(''):'<div class="sm">✅ 지금 필요한 수동 작업이 없습니다.</div>')}
@@ -236,17 +249,22 @@ function dailyPrompt(){const t=td();if(D.seen===t||!X)return;D.seen=t;save();con
 const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="c" style="max-width:520px;width:100%;max-height:85vh;overflow:auto"><h2>☀️ 오늘 처음 접속하셨네요</h2><div class="sm">자동 항목은 이미 반영되었습니다. 아래 항목을 확인해 주세요.</div>${L.map(l=>`<div style="margin:8px 0;font-size:14px">${l[0]} ${l[1]}</div>`).join('')}<button onclick="this.closest('.ov').remove()" style="width:100%;margin-top:10px">확인했어요</button></div>`;document.body.appendChild(o)}
 
 /* ---------- 메인 렌더 ---------- */
-function go(){save();const fx=val('fx')||1,tq=val('tq'),sg=val('sg'),vf=val('vf'),qq=val('qq'),ql=val('ql'),qty=val('qty'),mon=val('mon');
-const tv=qty*tq,sv=val('sgq')*sg,vv=val('vfq')*vf,usd=val('usd'),cash=val('cash'),tot=(tv+sv+vv+usd)*fx+cash,qldv=val('qldq')*ql*fx,p=n=>tot?n/tot*100:0;
-const sig=curSig();save();
-X={fx,tq,sg,vf,qq,ql,qty,mon,tv,sv,vv,tot,sig};
-$('banner').innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><div class="sm">계좌 총평가액 (QLD 제외)</div><div style="font-size:26px;font-weight:800">${W(tot)}</div></div><div style="text-align:right;border-left:1px solid var(--bd);padding-left:10px"><div class="sm">QLD 포함 (참고)</div><div style="font-size:18px;font-weight:700">${W(tot+qldv)}</div><div class="sm">QLD ${W(qldv)}</div></div></div>
-<div class="sm" style="margin-top:6px">TQQQ ${U(tv)} (${W(tv*fx)}) + SGOV ${U(sv)} (${W(sv*fx)})${vv?' + VFLO '+U(vv):''} + 현금 ${W(usd*fx+cash)}<br>비중: TQQQ ${f(p(tv*fx),1)}% / SGOV ${f(p(sv*fx),1)}%${vv?' / VFLO '+f(p(vv*fx),1)+'%':''} / 현금 ${f(p(usd*fx+cash),1)}%</div>`;
+function go(){save();const fx=val('fx')||1,tq=val('tq'),ql=val('ql'),qq=val('qq'),qty=val('qty'),qlq=val('qldq'),mon=val('mon'),usd=val('usd'),cash=val('cash'),avg=val('avg');
+const yr=String(new Date().getFullYear());if(D.rgy!==yr){if(D.rgy){D.rgain=0;if($('rgain'))$('rgain').value=0}D.rgy=yr}
+const tv=qty*tq,lv=qlq*ql,all=(tv+lv+usd)*fx+cash,wT=all?tv*fx/all:0,p=n=>all?n/all*100:0;
+const tot=(tv+val('sgq')*val('sg')+val('vfq')*val('vf')+usd)*fx+cash; /* 비교 페이지의 '내 계좌' 값(기존 방식 그대로) */
+const sig=curSig(),ret=avg>0&&tq>0?tq/avg-1:NaN;
+if(sig.st=='T'||!(qty>0))D.trig='';
+else if(sig.ok&&!D.trig&&isFinite(ret)&&(ret>=(val('g1')||100)/100||(sig.nh&&ret>=(val('g2')||30)/100)))D.trig=td();
+save();
+X={fx,tq,ql,qq,qty,qlq,mon,usd,cash,avg,tv,lv,all,wT,ret,tot,sig};
+$('banner').innerHTML=`<div class="sm">계좌 총평가액 (QLD + TQQQ + 현금)</div><div style="font-size:26px;font-weight:800">${W(all)}</div>
+<div class="sm" style="margin-top:6px">QLD ${U(lv)} (${W(lv*fx)}) + TQQQ ${U(tv)} (${W(tv*fx)}) + 현금 ${W(usd*fx+cash)}<br>비중: QLD ${f(p(lv*fx),1)}% / <b>TQQQ ${f(wT*100,1)}%</b> / 현금 ${f(p(usd*fx+cash),1)}%${isFinite(ret)?' · TQQQ 수익률 '+pct(ret):''}</div>`;
 $('sigc').innerHTML=sigCard(sig);
-if($('h52m'))$('h52m').innerHTML=`<label>52주 최고가 날짜 <b class="tg tg-a">자동</b></label><div class="ro f-a">${D.h52d||'-'}<div class="sm">${D.h52s||'증권사 앱 값으로 고쳐도 됩니다'}</div></div>`;
+if($('h52m'))$('h52m').innerHTML=`<label>52주 최고 종가 날짜 <b class="tg tg-a">자동</b></label><div class="ro f-a">${D.h52d||'-'}<div class="sm">${D.h52s||'증권사 앱 값으로 고쳐도 됩니다'}</div></div>`;
 const gap=p=>sig.qq&&isFinite(p)?(p>=sig.qq?'+':'')+f((p/sig.qq-1)*100,1)+'%':'-';
-if($('sellm'))$('sellm').innerHTML=`<label>전액 현금 전환 가격 (QQQ 종가 -${f(sig.sp*100,0)}%) <b class="tg tg-a">자동</b></label><div class="ro f-a" style="color:var(--r)"><b>${sig.h?U(sig.sellAt):'-'}</b><div class="sm">QQQ 종가가 이 값 이하로 마감하면 매도 · 지금보다 ${sig.h?gap(sig.sellAt):'-'}</div></div>`;
-if($('buym'))$('buym').innerHTML=`<label>다시 매수 가격 (QQQ 종가 -${f(sig.bp*100,0)}%) <b class="tg tg-a">자동</b></label><div class="ro f-a" style="color:var(--g)"><b>${sig.h?U(sig.buyAt):'-'}</b><div class="sm">${sig.st=='SG'?'대피 중: QQQ 종가가 이 값 위로 마감하면 TQQQ 재매수':'대피한 뒤 QQQ 종가가 이 값 위로 마감하면 재매수'} · 지금보다 ${sig.h?gap(sig.buyAt):'-'}</div></div>`;
+if($('sellm'))$('sellm').innerHTML=`<label>TQQQ 적립 전환 가격 (QQQ 종가 -${f(sig.t1*100,0)}%) <b class="tg tg-a">자동</b></label><div class="ro f-a" style="color:var(--y)"><b>${sig.h?U(sig.inAt):'-'}</b><div class="sm">QQQ 종가가 이 값 이하로 마감하면 다음 적립부터 TQQQ · 지금보다 ${sig.h?gap(sig.inAt):'-'}</div></div>`;
+if($('buym'))$('buym').innerHTML=`<label>QLD 적립 복귀 가격 (QQQ 종가 -${f(sig.t2*100,0)}%) <b class="tg tg-a">자동</b></label><div class="ro f-a" style="color:var(--g)"><b>${sig.h?U(sig.outAt):'-'}</b><div class="sm">${sig.st=='T'?'TQQQ 적립 중: QQQ 종가가 이 값 이상으로 마감하면 다시 QLD':'TQQQ 구간에 들어간 뒤 QQQ 종가가 이 값 이상이면 다시 QLD'} · 지금보다 ${sig.h?gap(sig.outAt):'-'}</div></div>`;
 $('res').innerHTML=plan(X);todoRender(X)}
 
 /* ---------- QLD · TQQQ · 새 기준 비교 ---------- */
@@ -285,6 +303,6 @@ document.addEventListener('focusin',e=>{if(e.target.tagName=='INPUT'&&e.target.t
 
 
 refresh();cfRender();if(D.cfmsg){$('cms').textContent='입금 기준이 달러로 바뀌어 기존 내역을 비웠습니다. 달러로 다시 입력해 주세요.';D.cfmsg=0;save()}
-if(D.dv!==6){D.ts='';D.dv=6;save()}
+if(D.dv!==7){D.ts='';D.sig='';D.sigk='';D.trig='';D.dv=7;save()}
 (D.ts!==new Date().toDateString()?load():Promise.resolve()).then(dailyPrompt);
 </script></body></html>
