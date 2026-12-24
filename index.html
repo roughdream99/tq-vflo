@@ -42,6 +42,7 @@ table{font-variant-numeric:tabular-nums;width:100%;border-collapse:collapse;font
 .fold{padding:0}.fold>summary{list-style:none;cursor:pointer;padding:17px 18px;font-size:17px;font-weight:700;line-height:1.35;display:flex;justify-content:space-between;align-items:center;gap:10px}.fold>summary::-webkit-details-marker{display:none}
 .fold>summary::after{content:"";flex:none;width:9px;height:9px;border:solid var(--mu);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-3px,-3px)}.fold[open]>summary::after{transform:rotate(225deg) translate(-3px,-3px)}.fold>.in{padding:0 18px 18px}
 .gd .c details{border-top:1px solid var(--bd);padding:12px 0}.gd summary{font-weight:700;cursor:pointer}.gd p,.gd li{font-size:15px;margin:8px 0}.gd ol,.gd ul{padding-left:20px;margin:6px 0}
+.yr{border-top:1px solid var(--bd);padding:4px 0}.yr summary{cursor:pointer;display:flex;justify-content:space-between;gap:10px;padding:10px 0;font-size:15px}.yr summary::-webkit-details-marker{display:none}
 .ro{padding:10px 12px;border-radius:10px;background:var(--in);min-height:46px;font-weight:600}
 .hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 4px 12px}.hd .sm{line-height:1.4}.hd button{flex:none;min-height:42px;padding:8px 16px;font-size:14px;background:var(--card);color:var(--tx)}
 .nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--bd);display:flex;justify-content:center;padding:6px 10px calc(6px + env(safe-area-inset-bottom));z-index:20}
@@ -55,11 +56,6 @@ body.kb .nav{display:none}
 <div id="res"></div>
 <div class="c" id="todo"></div>
 <div class="c" id="banner"></div>
-<div class="c" id="pcard"><h2>투입 원금 (원화)</h2><div class="sm" style="margin:-4px 0 12px">내 통장에서 넣은 돈만 적습니다. 주식을 팔고 다시 산 것은 적지 않습니다.</div>
-<label for="pb">지금까지 넣은 원금(원)</label><input id="pb" type="number" step="any" inputmode="numeric" placeholder="예: 10000000" oninput="D.pb=this.value;pRender();go()">
-<h3>새로 넣은 돈</h3><div class="g"><div><label for="pd">날짜</label><input id="pd" type="date"></div><div><label for="pa">금액(원)</label><input id="pa" type="number" step="any" inputmode="numeric"></div></div>
-<div class="g" style="margin-top:10px"><button onclick="pAdd(+$('pa').value)">추가</button><button class="s" id="pm" onclick="pAdd(val('mon'))"></button></div>
-<div class="sm" id="pms" aria-live="polite" style="margin-top:6px"></div><div id="pl" style="margin-top:6px"></div></div>
 <div class="c"><h2>내 계좌 입력</h2><div class="sm" style="margin:-4px 0 12px">사고판 뒤 토스 화면의 숫자로 고쳐 주세요.</div><div class="g" id="acct"></div></div>
 <details class="c fold" id="mkd"><summary>시장 데이터</summary><div class="in"><div class="sm" style="margin-bottom:12px">자동으로 채워집니다. 못 받아 온 날에만 직접 고치세요.</div><div class="g" id="mkt"></div></div></details>
 <details class="c fold"><summary>규칙 설정</summary><div class="in"><div class="g" id="sx"></div><div class="sm" style="margin-top:12px">2002년 10월 이후 자료로 검증해 정한 값입니다. 바꾸면 바로 다시 계산됩니다. 복귀 기준(%)은 전환 기준보다 작아야 합니다.</div></div></details>
@@ -82,7 +78,7 @@ body.kb .nav{display:none}
 <li><b>브레이크:</b> TQQQ 적립 구간이라도 계좌에서 TQQQ 비중이 <b>35% 이상</b>이면 그달은 QLD를 삽니다.</li>
 <li><b>QLD 적립 복귀:</b> QQQ 종가가 52주 최고 종가 대비 <b>-5% 이내</b>로 회복해 마감하면 다시 QLD를 삽니다. -15%와 -5% 사이에서는 직전 구간을 그대로 유지합니다.</li>
 <li><b>TQQQ → QLD 교체:</b> QLD 적립 구간으로 돌아온 뒤, TQQQ 수익률이 <b>+100%</b>가 되거나 QQQ가 52주 최고 종가를 새로 넘고 TQQQ 수익률이 <b>+50% 이상</b>이면 교체를 시작합니다. ① TQQQ 비중이 <b>25%</b>를 넘는 만큼은 바로 QLD로 옮기고(세금이 생길 수 있음), ② 나머지는 매년 <b>비과세 한도(차익 250만 원)</b> 안에서 나눠 옮깁니다.</li>
-<li><b>실제 수익률:</b> 내 자산 전체(원화)를 투입 원금과 비교합니다. 절세하려고 팔고 다시 사서 평단이 바뀌어도 이 수익률은 달라지지 않습니다. 새로 넣은 돈은 "투입 원금"에 추가하고, 뺀 돈은 마이너스로 적습니다. 환율 변화도 함께 반영됩니다.</li>
+<li><b>실제 수익률:</b> 내 자산 전체(원화)를 투입 원금과 비교합니다. 절세하려고 팔고 다시 사서 평단이 바뀌어도 이 수익률은 달라지지 않습니다. 새로 넣은 돈은 아래 메뉴의 "원금"에서 추가하고, 뺀 돈은 마이너스로 적습니다. 환율 변화도 함께 반영됩니다.</li>
 <li><b>비중 계산:</b> QLD(기존 100주 포함) + TQQQ + 현금을 합친 계좌 전체 기준입니다.</li>
 <li><b>올해 실현 수익:</b> 토스증권 '판매수익'에 나오는 올해 해외주식 실현 수익 합계(원)를 넣습니다. 비과세 한도에서 이 금액을 빼고 남은 만큼만 교체를 안내합니다. 해가 바뀌면 자동으로 0이 됩니다.</li>
 <li><b>꼭 알아 둘 점:</b> 하락폭은 QLD만 모을 때와 비슷합니다(큰 하락장에서 -60% 안팎). 과거 자료로는 10년 이상 두었을 때 QLD만 모은 것보다 꾸준히 조금 나았지만, 5년 안쪽에서는 못할 때도 있었습니다.</li></ul></details>
@@ -96,6 +92,16 @@ body.kb .nav{display:none}
 <details><summary>4. 문제가 생겼을 때</summary><ul>
 <li><b>시세는 어디서 오나요:</b> ① GitHub가 매일 저장해 두는 종가 파일(지난 기록)과 ② 내 구글 드라이브의 「TQQQ 대시보드 시세」 시트(구글 금융 시세)를 함께 읽습니다. 저장 파일이 아직 갱신 전이어도 구글 시세로 최신 종가를 채웁니다. 이 시트는 지우거나 고치지 마세요.</li><li><b>⏳ 아직 반영 전:</b> 두 곳 모두 최신 종가가 없을 때 나옵니다. 매매는 그날 밤 미국 장에서 하니 시간을 두고 다시 누르면 됩니다.</li><li><b>"연결 실패: 구글 시세"가 계속 보일 때:</b> 시트가 지워졌거나 공유가 꺼진 경우입니다. 시트의 공유 설정이 "링크가 있는 모든 사용자(뷰어)"인지 확인하세요.</li><li><b>52주 최고가가 "구글 52주 고가(장중)"로 표시될 때:</b> 저장 파일을 받지 못해 구글의 장중 최고가를 쓴 경우라 기준선이 조금 높게 나올 수 있습니다. 다음 불러오기 때 보통 바로잡힙니다.</li><li><b>입력값이 사라졌을 때:</b> 다른 브라우저로 열면 보이지 않을 수 있습니다. 백업 코드로 복원하세요.</li></ul></details>
 </div>
+</div>
+
+<div id="pay" style="display:none">
+<div class="c" id="prs"></div>
+<div class="c"><h2>새로 넣은 돈</h2><div class="sm" style="margin:-4px 0 12px">내 통장에서 넣은 원화만 적습니다. 주식을 팔고 다시 산 것은 적지 않습니다.</div>
+<div class="g"><div><label for="pd">날짜</label><input id="pd" type="date"></div><div><label for="pa">금액(원)</label><input id="pa" type="number" step="any" inputmode="numeric"></div></div>
+<div class="g" style="margin-top:10px"><button onclick="pAdd(+$('pa').value)">추가</button><button class="s" id="pm" onclick="pAdd(val('mon'))"></button></div>
+<div class="sm" id="pms" aria-live="polite" style="margin-top:6px"></div></div>
+<div class="c gd2"><h2>입금 내역</h2><div id="pl"></div>
+<label for="pb" style="margin-top:14px">기록을 시작하기 전까지 넣은 원금(원)</label><input id="pb" type="number" step="any" inputmode="numeric" placeholder="예: 10000000" oninput="D.pb=this.value;pRender();go()"></div>
 </div>
 
 <div id="cmp" class="gd" style="display:none">
@@ -112,7 +118,7 @@ body.kb .nav{display:none}
 <div class="c sm">세금·수수료 없이 비교한 값입니다. 전체 수익률 = 지금 평가금 ÷ (기본 QLD 매수 금액 + 적립 순투입) - 1. 날짜가 휴장일이면 직전 거래일 종가를 씁니다. 그림자 QLD·TQQQ는 입금한 달러를 그날 종가로 나눠 수량을 계산하고, 현재가는 메인 화면 시장 데이터 값을 씁니다. 내 계좌는 메인 화면의 QLD·TQQQ 수량 × 종가 + 달러 현금입니다.</div>
 </div>
 
-<nav class="nav" aria-label="화면 이동"><button id="nmain" class="on" onclick="show()">오늘</button><button id="ncmp" onclick="show('cmp')">비교</button><button id="nguide" onclick="show('guide')">가이드</button></nav>
+<nav class="nav" aria-label="화면 이동"><button id="nmain" class="on" onclick="show()">오늘</button><button id="npay" onclick="show('pay')">원금</button><button id="ncmp" onclick="show('cmp')">비교</button><button id="nguide" onclick="show('guide')">가이드</button></nav>
 <script>
 const $=id=>document.getElementById(id);
 const A=[['qldq','QLD 보유 수량(주)',100],['qty','TQQQ 보유 수량(주)',0],['avg','TQQQ 평단가($)',0],['usd','달러 현금($)',0],['cash','원화 현금(원)',0],['mon','월 적립금(원)',400000],['rgain','올해 해외주식 실현 수익(원)',0]];
@@ -132,7 +138,7 @@ const f=(n,d=0)=>isFinite(n)?Number(n).toLocaleString('ko-KR',{maximumFractionDi
 const W=n=>f(Math.round(n))+'원';
 const U=n=>f(n,2)+'$';
 function big(t,m,d,c){return `<div class="big ${c||''}"><div class="t">${t}</div><div class="m">${m}</div><div class="d">${d||''}</div></div>`}
-function show(p){['main','guide','cmp'].forEach(i=>$(i).style.display=i==(p||'main')?(i=='main'?'':'block'):'none');['main','guide','cmp'].forEach(i=>$('n'+i).className=i==(p||'main')?'on':'');window.scrollTo(0,0)}
+function show(p){['main','pay','cmp','guide'].forEach(i=>$(i).style.display=i==(p||'main')?(i=='main'?'':'block'):'none');['main','pay','cmp','guide'].forEach(i=>$('n'+i).className=i==(p||'main')?'on':'');window.scrollTo(0,0)}
 
 /* ---------- 데이터 조회 ---------- */
 const av=a=>a.reduce((x,y)=>x+y,0)/a.length;
@@ -309,7 +315,9 @@ save();
 X={fx,tq,ql,qq,qty,qlq,mon,usd,cash,avg,tv,lv,all,wT,ret,sig};
 const rows=[['QLD',lv*fx,'var(--g)',`${f(qlq)}주`],['TQQQ',tv*fx,'var(--y)',`${f(qty)}주`+(isFinite(ret)?` <span class="${ret>=0?'up':'dn'}">${pct(ret)}</span>`:'')],['현금',usd*fx+cash,'var(--mu)',U(usd)]];
 const prin=pSum();$('pm').textContent=`월 적립금 ${W(mon)} 추가`;
-$('banner').innerHTML=`<h2 style="margin-bottom:2px">내 자산</h2><div class="tot">${W(all)}</div>${prin>0&&(!qty||tq)&&(!qlq||ql)&&val('fx')?`<div style="font-size:17px;font-weight:700" class="${all>=prin?'up':'dn'}">${all>=prin?'+':'-'}${W(Math.abs(all-prin))} (${pct(all/prin-1)})</div><div class="sm">투입 원금 ${W(prin)} 대비 실제 수익</div>`:prin>0?'<div class="sm">시세를 받으면 실제 수익률이 나옵니다.</div>':`<div class="sm">아래 '투입 원금'을 적으면 실제 수익률이 나옵니다.</div>`}<div class="bar" aria-hidden="true">${rows.map(r=>r[1]>0?`<i style="flex:${r[1]/all} 1 0;background:${r[2]}"></i>`:'').join('')}</div>${rows.map(r=>`<div class="as" style="--k:${r[2]}"><span class="k">${r[0]}</span><span class="p">${r[3]}</span><span class="v">${W(r[1])}</span><span></span><span></span><span class="p" style="text-align:right">${f(p(r[1]),1)}%</span></div>`).join('')}`;
+const gain=`${prin>0&&(!qty||tq)&&(!qlq||ql)&&val('fx')?`<div style="font-size:17px;font-weight:700" class="${all>=prin?'up':'dn'}">${all>=prin?'+':'-'}${W(Math.abs(all-prin))} (${pct(all/prin-1)})</div><div class="sm">투입 원금 ${W(prin)} 대비 실제 수익</div>`:prin>0?'<div class="sm">시세를 받으면 실제 수익률이 나옵니다.</div>':`<button class="s xs" onclick="show('pay')">원금을 적고 실제 수익률 보기</button>`}`;
+$('prs').innerHTML=`<h2 style="margin-bottom:2px">총 투입 원금</h2><div class="tot">${W(prin)}</div>${prin>0?`<div style="margin-top:10px">지금 자산 <b>${W(all)}</b></div>`+gain:'<div class="sm">맨 아래 칸에 지금까지 넣은 원금을 먼저 적어 주세요.</div>'}`;
+$('banner').innerHTML=`<h2 style="margin-bottom:2px">내 자산</h2><div class="tot">${W(all)}</div>${gain}<div class="bar" aria-hidden="true">${rows.map(r=>r[1]>0?`<i style="flex:${r[1]/all} 1 0;background:${r[2]}"></i>`:'').join('')}</div>${rows.map(r=>`<div class="as" style="--k:${r[2]}"><span class="k">${r[0]}</span><span class="p">${r[3]}</span><span class="v">${W(r[1])}</span><span></span><span></span><span class="p" style="text-align:right">${f(p(r[1]),1)}%</span></div>`).join('')}`;
 $('sigc').innerHTML=sigCard(sig);
 if($('h52m'))$('h52m').innerHTML=`<label>52주 최고 종가 날짜</label><div class="ro">${D.h52d||'-'}<div class="sm">${D.h52s||'증권사 앱 값으로 고쳐도 됩니다'}</div></div>`;
 if(D.msg&&M.some(([k])=>!val(k)))$('mkd').open=true;
@@ -341,8 +349,9 @@ catch(e){$('cms').textContent=st=='데이터'?'데이터 수신 실패. 잠시 �
 
 /* 투입 원금(원화): 처음 원금 D.pb + 이후 입금 D.pf. 매도·재매수와 무관한 실제 수익률 계산용 */
 const pSum=()=>val('pb')+D.pf.reduce((s,c)=>s+c.a,0);
-function pRender(){$('pm').textContent=`월 적립금 ${W(val('mon'))} 추가`;const t=D.pf.reduce((s,c)=>s+c.a,0);
-$('pl').innerHTML=(D.pf.length?`<table><tr><th style="text-align:left">날짜</th><th>금액</th><th></th></tr>${D.pf.map((c,i)=>`<tr><td style="text-align:left">${c.d}</td><td>${W(c.a)}</td><td><button class="s xs" onclick="pDel(${i})">삭제</button></td></tr>`).reverse().join('')}</table>`:'')+(val('pb')||t?`<div class="as" style="--k:var(--ac);margin-top:6px"><span class="k">총 투입 원금</span><span></span><span class="v">${W(pSum())}</span></div>`:'')}
+function pRender(){$('pm').textContent=`월 적립금 ${W(val('mon'))} 추가`;
+const Y={};D.pf.forEach((c,i)=>{(Y[c.d.slice(0,4)]=Y[c.d.slice(0,4)]||[]).push([c,i])});const ys=Object.keys(Y).sort().reverse();
+$('pl').innerHTML=ys.length?ys.map((y,k)=>`<details class="yr" ${k?'':'open'}><summary><b>${y}년</b><span>${Y[y].length}건, ${W(Y[y].reduce((a,r)=>a+r[0].a,0))}</span></summary><table>${Y[y].slice().reverse().map(([c,i])=>`<tr><td style="text-align:left">${c.d.slice(5).replace('-','/')}</td><td>${W(c.a)}</td><td><button class="s xs" onclick="pDel(${i})">삭제</button></td></tr>`).join('')}</table></details>`).join(''):'<div class="sm">아직 추가한 입금이 없습니다.</div>'}
 function pAdd(a){const d=$('pd').value||td();if(!a||!isFinite(a)){$('pms').textContent='금액을 입력하세요. 뺀 돈은 마이너스로 적습니다.';return}
 D.pf.push({d,a:Math.round(a)});D.pf.sort((x,y)=>x.d<y.d?-1:1);$('pa').value='';$('pms').textContent=`${d.slice(5).replace('-','/')} ${W(a)}을 원금에 더했습니다.`;pRender();go()}
 function pDel(i){D.pf.splice(i,1);$('pms').textContent='삭제했습니다.';pRender();go()}
